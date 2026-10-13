@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Derin Öğrenme Veri ve Model Dosyaları
+data/
+*.pdf
+*.json
+*.csv
+*.safetensors
+*.pt
