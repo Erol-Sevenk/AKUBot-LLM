@@ -226,3 +226,28 @@ data/
 *.csv
 *.safetensors
 *.pt
+
+# ---------------------------------------------------------------
+# AKÜBot eklemeleri
+# ---------------------------------------------------------------
+# .NET derleme çıktıları
+bin/
+obj/
+*.user
+.vs/
+
+# Büyük dosyalar Google Drive'da (AKUbot-LLM) duruyor
+*.bin
+*.index
+*.pkl
+*.docx
+*.xlsx
+
+# Yukarıdaki "*.json" kuralına istisnalar: projenin çalışması için gerekli
+!web/AkubotWeb/appsettings.json
+!web/AkubotWeb/appsettings.Development.json
+!web/AkubotWeb/appsettings.Local.ornek.json
+!web/AkubotWeb/Properties/launchSettings.json
+
+# Kişiye özel ayarlar (Colab adresi, API anahtarı) — ASLA gönderme
+appsettings.Local.json
