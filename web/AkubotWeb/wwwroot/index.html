@@ -78,6 +78,7 @@
   .kullanici .balon { background: var(--ana); color: #fff; border-bottom-right-radius: 4px; }
   .balon.red { background: var(--red-zemin); border-color: var(--red-kenar); }
   .balon.hata { background: #fdecea; border-color: #f5c2bd; color: var(--hata); }
+  .balon a { color: var(--ana); text-decoration: underline; word-break: break-all; }
   .red-baslik { font-weight: 600; margin-bottom: 4px; }
 
   .kaynaklar { margin-top: 10px; font-size: 12.5px; color: var(--soluk); white-space: normal; }
@@ -175,6 +176,15 @@ const GECMIS_SINIRI = 6;
 function kacis(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+// Bot cevabı: önce HTML kaçışı, sonra [metin](adres) ve düz https adresleri tıklanabilir bağlantı, **kalın** yazı
+function bicimle(s) {
+  let h = kacis(s);
+  h = h.replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+)\)/g, (_, metin, adres) => adres);
+  h = h.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, "$1");                 // <adres> -> adres
+  h = h.replace(/https?:\/\/[^\s<)*`&]+[^\s<)*`&.,;:!?]/g, a => `<a href="${a}" target="_blank" rel="noopener">${a}</a>`);
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  return h;
+}
 function asagiKaydir() { main.scrollTop = main.scrollHeight; }
 
 function mesajEkle(rol, icerikHtml, sinif = "") {
@@ -230,7 +240,7 @@ async function sor(soru) {
       mesajEkle("bot", `<div class="red-baslik">Bu konuda bilgim yok</div>${kacis(veri.cevap)}${anlasilan}`, "red");
     } else {
       const sure = veri.sure_ms ? `<div class="sure">${(veri.sure_ms / 1000).toFixed(1)} sn</div>` : "";
-      mesajEkle("bot", kacis(veri.cevap) + kaynakHtml(veri.kaynaklar) + anlasilan + sure);
+      mesajEkle("bot", bicimle(veri.cevap) + kaynakHtml(veri.kaynaklar) + anlasilan + sure);
     }
     gecmis.push({ rol: "kullanici", metin: soru.trim() }, { rol: "asistan", metin: veri.cevap });
     durumGuncelle(true);
