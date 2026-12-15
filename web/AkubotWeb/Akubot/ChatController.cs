@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AkubotWeb.Akubot;
 
-public sealed record ChatIstegi(string Soru, List<GecmisMesaj>? Gecmis = null);
+public sealed record ChatIstegi(string Soru, List<GecmisMesaj>? Gecmis = null, string? RagTipi = null);
 
 [ApiController]
 [Route("api/chat")]
@@ -17,7 +17,7 @@ public sealed class ChatController(AkubotClient akubot) : ControllerBase
             return BadRequest(new { hata = "Lütfen bir soru yazın." });
         try
         {
-            return Ok(await akubot.SorAsync(istek.Soru, istek.Gecmis, ct: ct));
+            return Ok(await akubot.SorAsync(istek.Soru, istek.Gecmis, ragTipi: istek.RagTipi, ct: ct));
         }
         catch (AkubotServisHatasi ex)
         {

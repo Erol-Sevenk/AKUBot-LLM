@@ -13,7 +13,7 @@ public sealed class AkubotClient(HttpClient http, ILogger<AkubotClient> log)
     private const int GecmisSiniri = 6;
 
     public async Task<AkubotCevap> SorAsync(string soru, IEnumerable<GecmisMesaj>? gecmis = null,
-                                            bool? lora = null, CancellationToken ct = default)
+                                            bool? lora = null, string? ragTipi = null, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(soru) || soru.Trim().Length < 2)
             throw new ArgumentException("Soru en az 2 karakter olmalı.", nameof(soru));
@@ -27,7 +27,7 @@ public sealed class AkubotClient(HttpClient http, ILogger<AkubotClient> log)
         HttpResponseMessage yanit;
         try
         {
-            yanit = await http.PostAsJsonAsync("sor", new SoruIstegi(soru.Trim(), temizGecmis, lora), ct);
+            yanit = await http.PostAsJsonAsync("sor", new SoruIstegi(soru.Trim(), temizGecmis, lora, ragTipi), ct);
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {

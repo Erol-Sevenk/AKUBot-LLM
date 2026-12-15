@@ -11,7 +11,8 @@ public sealed record GecmisMesaj(
 public sealed record SoruIstegi(
     [property: JsonPropertyName("soru")] string Soru,
     [property: JsonPropertyName("gecmis")] IReadOnlyList<GecmisMesaj> Gecmis,
-    [property: JsonPropertyName("lora")] bool? Lora = null);
+    [property: JsonPropertyName("lora")] bool? Lora = null,
+    [property: JsonPropertyName("rag_tipi")] string? RagTipi = null);
 
 /// <summary>Cevabın dayandığı belge parçası.</summary>
 public sealed record KaynakBilgisi(
@@ -26,7 +27,9 @@ public sealed record AkubotCevap(
     [property: JsonPropertyName("reddedildi")] bool Reddedildi,
     [property: JsonPropertyName("kaynaklar")] IReadOnlyList<KaynakBilgisi> Kaynaklar,
     [property: JsonPropertyName("sure_ms")] int SureMs,
-    [property: JsonPropertyName("anlasilan_soru")] string? AnlasilanSoru = null);
+    [property: JsonPropertyName("anlasilan_soru")] string? AnlasilanSoru = null,
+    [property: JsonPropertyName("rag_tipi")] string? RagTipi = null,
+    [property: JsonPropertyName("silinen_bilgi")] IReadOnlyList<string>? SilinenBilgi = null);
 
 /// <summary>appsettings.json → "Akubot" bölümü.</summary>
 public sealed class AkubotAyarlari
