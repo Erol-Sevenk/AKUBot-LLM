@@ -93,6 +93,10 @@
     background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 8px;
     padding: 5px 10px; font-size: 12px; cursor: pointer; margin-left: 12px;
   }
+  .rag-sec { margin-left: 12px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45);
+    border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer; }
+  .rag-sec option { color: #111; }
+  .silinen { font-size: 11.5px; color: #b45309; margin-top: 6px; }
   .yeni-sohbet:hover { background: rgba(255,255,255,.12); }
 
   .yaziyor { display: inline-flex; gap: 4px; align-items: center; }
@@ -133,6 +137,13 @@
   </div>
   <div class="durum" title="Yapay zeka servisinin durumu">
     <div class="nokta" id="nokta"></div><span class="yazi" id="durumYazi">Kontrol ediliyor…</span>
+    <select class="rag-sec" id="ragTipi" title="Cevaplamada kullanılacak RAG yöntemi">
+      <option value="hibrit" selected>Hibrit RAG</option>
+      <option value="adaptive">Adaptive RAG</option>
+      <option value="rerank">Rerank RAG</option>
+      <option value="fusion">RAG-Fusion</option>
+      <option value="crag">Corrective RAG</option>
+    </select>
     <button class="yeni-sohbet" id="yeniSohbet" title="Geçmişi temizle, yeni konu başlat">Yeni sohbet</button>
   </div>
 </header>
@@ -225,7 +236,7 @@ async function sor(soru) {
 
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ soru: soru.trim(), gecmis: gecmis.slice(-GECMIS_SINIRI) }) });
+      body: JSON.stringify({ soru: soru.trim(), gecmis: gecmis.slice(-GECMIS_SINIRI), ragTipi: document.getElementById("ragTipi").value }) });
     const veri = await r.json().catch(() => ({}));
     bekleme.remove();
     if (!r.ok) {
@@ -239,8 +250,11 @@ async function sor(soru) {
     if (veri.reddedildi) {
       mesajEkle("bot", `<div class="red-baslik">Bu konuda bilgim yok</div>${kacis(veri.cevap)}${anlasilan}`, "red");
     } else {
-      const sure = veri.sure_ms ? `<div class="sure">${(veri.sure_ms / 1000).toFixed(1)} sn</div>` : "";
-      mesajEkle("bot", bicimle(veri.cevap) + kaynakHtml(veri.kaynaklar) + anlasilan + sure);
+      const RAG_ADI = { naive: "Basit RAG", hibrit: "Hibrit RAG", parent: "Parent-document RAG", crag: "Corrective RAG", adaptive: "Adaptive RAG", rerank: "Rerank RAG", fusion: "RAG-Fusion", langchain: "LangChain RAG", hyde: "HyDE RAG" };
+      const sure = veri.sure_ms ? `<div class="sure">${(veri.sure_ms / 1000).toFixed(1)} sn${veri.rag_tipi ? " · " + (RAG_ADI[veri.rag_tipi] || veri.rag_tipi) : ""}</div>` : "";
+      const silinen = (veri.silinen_bilgi && veri.silinen_bilgi.length)
+        ? `<div class="silinen">Doğrulama: belgede bulunmayan bilgi içeren cümle çıkarıldı (${kacis(veri.silinen_bilgi.join(", "))})</div>` : "";
+      mesajEkle("bot", bicimle(veri.cevap) + kaynakHtml(veri.kaynaklar) + anlasilan + silinen + sure);
     }
     gecmis.push({ rol: "kullanici", metin: soru.trim() }, { rol: "asistan", metin: veri.cevap });
     durumGuncelle(true);
