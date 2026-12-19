@@ -1,7 +1,7 @@
 # AKUBot_API_v5.ipynb için ek hücreler (19 Aralık 2026)
 
 Bu dosyalar `notebooks/AKUBot_API_v5.ipynb` defterine **yeni kod hücresi** olarak eklenir. Her dosyanın içeriği bir hücreye yapıştırılır.
-Kodları v5.3 birleştirmesinde deftere taşınacak; o zamana kadar bu klasör kaynak kabul edilir.
+Bu hücreler final sürüm `notebooks/AKUBot_58_Hibrit_M6.ipynb` içine dahil edildi (kişi kartlarında dahili telefon ayrıştırması 5.8 sürümüyle değiştirildi). Bu klasör, v5 karşılaştırma defteriyle kullanım ve 22 adımlık konuşma testi ile güvenlik testi için duruyor.
 
 ## Çalıştırma sırası (önemli)
 
