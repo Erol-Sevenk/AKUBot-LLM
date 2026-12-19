@@ -9,8 +9,8 @@ public sealed class AkubotServisHatasi(string mesaj, Exception? ic = null) : Exc
 /// <summary>Colab'de çalışan AKÜBot FastAPI servisini çağıran istemci (typed HttpClient).</summary>
 public sealed class AkubotClient(HttpClient http, ILogger<AkubotClient> log)
 {
-    /// <summary>En fazla bu kadar önceki mesaj servise gönderilir (servis de son 6'sına bakar).</summary>
-    private const int GecmisSiniri = 6;
+    /// <summary>En fazla bu kadar önceki mesaj servise gönderilir (v5.8 M6: son 20 tur = 40 mesaj).</summary>
+    private const int GecmisSiniri = 40;
 
     public async Task<AkubotCevap> SorAsync(string soru, IEnumerable<GecmisMesaj>? gecmis = null,
                                             bool? lora = null, string? ragTipi = null, CancellationToken ct = default)

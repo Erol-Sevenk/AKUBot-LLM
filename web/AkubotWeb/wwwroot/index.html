@@ -138,11 +138,7 @@
   <div class="durum" title="Yapay zeka servisinin durumu">
     <div class="nokta" id="nokta"></div><span class="yazi" id="durumYazi">Kontrol ediliyor…</span>
     <select class="rag-sec" id="ragTipi" title="Cevaplamada kullanılacak RAG yöntemi">
-      <option value="hibrit" selected>Hibrit RAG</option>
-      <option value="adaptive">Adaptive RAG</option>
-      <option value="rerank">Rerank RAG</option>
-      <option value="fusion">RAG-Fusion</option>
-      <option value="crag">Corrective RAG</option>
+      <option value="hibrit_m6" selected>Hibrit RAG + M6</option>
     </select>
     <button class="yeni-sohbet" id="yeniSohbet" title="Geçmişi temizle, yeni konu başlat">Yeni sohbet</button>
   </div>
@@ -182,7 +178,7 @@ const soruKutusu = document.getElementById("soru");
 const gonderBtn = document.getElementById("gonder");
 let bekleniyor = false;
 const gecmis = [];          // [{rol: "kullanici"|"asistan", metin}] — takip soruları için
-const GECMIS_SINIRI = 6;
+const GECMIS_SINIRI = 40;   // v5.8 M6: son 20 tur
 
 function kacis(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -250,7 +246,7 @@ async function sor(soru) {
     if (veri.reddedildi) {
       mesajEkle("bot", `<div class="red-baslik">Bu konuda bilgim yok</div>${kacis(veri.cevap)}${anlasilan}`, "red");
     } else {
-      const RAG_ADI = { naive: "Basit RAG", hibrit: "Hibrit RAG", parent: "Parent-document RAG", crag: "Corrective RAG", adaptive: "Adaptive RAG", rerank: "Rerank RAG", fusion: "RAG-Fusion", langchain: "LangChain RAG", hyde: "HyDE RAG" };
+      const RAG_ADI = { hibrit_m6: "Hibrit + M6", naive: "Basit RAG", hibrit: "Hibrit RAG", parent: "Parent-document RAG", crag: "Corrective RAG", adaptive: "Adaptive RAG", rerank: "Rerank RAG", fusion: "RAG-Fusion", langchain: "LangChain RAG", hyde: "HyDE RAG" };
       const sure = veri.sure_ms ? `<div class="sure">${(veri.sure_ms / 1000).toFixed(1)} sn${veri.rag_tipi ? " · " + (RAG_ADI[veri.rag_tipi] || veri.rag_tipi) : ""}</div>` : "";
       const silinen = (veri.silinen_bilgi && veri.silinen_bilgi.length)
         ? `<div class="silinen">Doğrulama: belgede bulunmayan bilgi içeren cümle çıkarıldı (${kacis(veri.silinen_bilgi.join(", "))})</div>` : "";
