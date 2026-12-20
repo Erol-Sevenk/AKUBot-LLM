@@ -8,24 +8,25 @@ Fakülte belgeleri (yönergeler, akademik kadro, müfredatlar, ders programları
 
 ![Arayüz](docs/arayuz.png)
 
-## Final sürüm: AKÜBot 5.8 (Hibrit RAG + LangGraph M6)
+## Final sürüm: AKÜBot 5.9 (Hibrit RAG + LangGraph M6)
 
 Qwen2.5-7B-Instruct-AWQ (vLLM) · Hibrit RAG (bge-m3 + FAISS + BM25) · LangGraph tabanlı konuşma hafızası **M6** (son 20 tur) · kişi kartları, takip kuralları, görev sahibi kontrolü, kurumsal ek, kimlik cevabı · FastAPI + Cloudflare tüneli · ASP.NET Core arayüz. Model ağırlıkları yeniden eğitilmedi; geliştirmeler arama, konuşma takibi ve cevap kontrolü katmanlarında.
 
-| Test (20 Aralık, L4, 354 cevap) | 5.8 sonucu |
-|---|---|
-| 169 soru: zor 20/24 · genel 91/93 · **doğrulama 24/24** · ÖİDB 25/28 | **160/169 (%94,7)** |
-| Hazır geçmiş testi | 19/19 |
-| 100 turluk konuşma (11 senaryo) | 95/100 |
-| Geriye dönen "ilk / aynı hoca" turları | 9/9 |
-| 30 adımlık konuşma testi | 29/30 |
-| 22 adımlık konuşma testi (`notebooks/ekler_19aralik/`) | 21/22 |
+| Test (20 Aralık, L4, 354 cevap) | 5.8 | 5.9 |
+|---|---|---|
+| 169 soru (5.9: zor 20/24 · genel 92/93 · **doğrulama 24/24** · ÖİDB 25/28) | 160/169 (%94,7) | **161/169 (%95,3)** |
+| Hazır geçmiş testi | 19/19 | 19/19 |
+| 100 turluk konuşma (11 senaryo) | 95/100 | **98/100** |
+| Geriye dönen "ilk / aynı hoca" turları | 9/9 | 9/9 |
+| 30 adımlık konuşma testi | 29/30 | 29/30 |
+| 22 adımlık konuşma testi (`notebooks/ekler_19aralik/`) | 21/22 | **22/22** |
 
-Ortalama süre 3,9 sn, p95 9,7 sn (vLLM yavaş ayarlarla: `enforce_eager=True`, `max_num_seqs=2`; normal ayarlarla L4'te Hibrit ≈1,7 sn).
+5.9'da ortalama süre 3,7 sn, p95 9,5 sn (vLLM yavaş ayarlarla: `enforce_eager=True`, `max_num_seqs=2`; normal ayarlarla L4'te Hibrit ≈1,7 sn).
 
 - **Doğrulama seti** hiçbir ayarlamada kullanılmadı; bağımsız ölçüt bu. ÖİDB seti ve konuşma testleri ayarlama/regresyon setleridir: düzeltmeler bu setlerdeki hatalara bakılarak yazıldı, bağımsız kanıt sayılmaz.
 - Sabit kadro tablosu kapatıldığında onu kullanan 9 soru yine 9/9 doğru: kişi kartları bu bilgiyi RAG'den buluyor.
-- Kalan yanlışlar: Türkçe karaktersiz takip soruları ("odasi kac"), "cep telefonu kaç" sorusunun reddedilmemesi, hazır geçmişte bir hoca varken "dekan kimdir"in o hocaya bağlanması ve yöntemden bağımsız hatalar (GANO 2.00, yemekhane numunesi, dekan yardımcısı, "bu cumartesi açık mı").
+- 5.9'da düzeltilenler: Türkçe karaktersiz takip soruları ("odasi kac", "dahilisi kac"), "cep telefonu kaç" sorusunun reddedilmemesi, "Mühendislik Fakültesi dekanı kimdir" sorusunun bir hocaya bağlanması.
+- Kalan 10 yanlışın hepsi arama ve belgelerden, konuşma hafızasından değil: GANO (3 soruda 2.00 yerine 2.25), yemekhane numunesi, yemek listesini hazırlayan, bitirme projesi mazeret süresi, staj not şartı, eğitim-öğretim dekan yardımcısı, yaz okulunda bütünleme takip sorusu, "bu cumartesi açık mı".
 
 ## Karşılaştırmalar
 
@@ -78,6 +79,7 @@ Testin 9 turu 3–9 tur geriye dönen sorular ("ilk sorduğum hocanın maili?");
 | 15–16 Aralık (v5.2) | Doğrulama seti · 7B/14B karşılaştırması · LangChain varyantları · OWASP 2026 güvenlik testi |
 | 19 Aralık | **Çok turlu konuşma düzeltmeleri** (aşağıda) · kişi kartları · kimlik cevabı · arayüze "resmi hizmet değildir" notu · 11 RAG yöntemi karşılaştırması · 8 konuşma hafızası yöntemi karşılaştırması (M6) |
 | 5.5–5.8 (19–20 Aralık) | Hibrit RAG + LangGraph M6 hafıza (20 tur) · 19 Aralık ekleri ve önceki düzeltmeler birleştirildi · arayüz denemesindeki 4 hata düzeltildi · arayüz yalnız "Hibrit RAG + M6", servise 40 mesaj geçmiş · bütün testlerle ölçüldü |
+| 5.9 (20 Aralık) | Türkçe karaktersiz takip soruları, cep telefonu sorusunun reddi ve görev sorularında yanlış kişi eşleşmesi düzeltildi · Colab sohbet sayfasına "resmi hizmet değildir" notu · konuşma 98/100, 22 adım 22/22 |
 
 ### 19 Aralık: çok turlu konuşma
 
@@ -88,7 +90,7 @@ Konuşma ilerledikçe bazı sorular cevapsız kalıyordu ("kerem gencer kimdir" 
 - **Görev sahibi kontrolü:** "Rektör / dekan / bölüm başkanı kim?" sorularında cevapta isim yoksa uydurma yerine standart "bilgi yok" cevabı.
 - **Kimlik cevabı:** "Sen kimsin / resmi misin?" sorularına sabit cevap: öğrenci bitirme projesi, üniversitenin resmi hizmeti değil.
 
-22 adımlık konuşma testi (v5 üzerinde): Hibrit 20→22, Adaptive 19→22, Rerank 18→22, RAG-Fusion 15→21, CRAG 18→22; 4 soru setindeki sonuçlar 16 Aralık'la en fazla 2 soru farklı. Kod: [notebooks/ekler_19aralik/](notebooks/ekler_19aralik/); 5.8 defterine dahil edildi.
+22 adımlık konuşma testi (v5 üzerinde): Hibrit 20→22, Adaptive 19→22, Rerank 18→22, RAG-Fusion 15→21, CRAG 18→22; 4 soru setindeki sonuçlar 16 Aralık'la en fazla 2 soru farklı. Kod: [notebooks/ekler_19aralik/](notebooks/ekler_19aralik/); 5.8 ve 5.9 defterlerine dahil edildi.
 
 ## RAG tipleri nasıl çalışıyor?
 
@@ -131,9 +133,10 @@ Tarayıcı ──► ASP.NET Core (web/AkubotWeb) ──HTTPS + X-API-Key──�
 
 | Dosya | İçerik |
 |---|---|
-| `notebooks/AKUBot_58_Hibrit_M6.ipynb` | **Final sürüm 5.8 – bunu çalıştır.** Hibrit RAG + M6 hafıza + 19 Aralık ekleri; isteğe bağlı 30 adımlık test |
+| `notebooks/AKUBot_59_Hibrit_M6.ipynb` | **Final sürüm 5.9 – bunu çalıştır.** Hibrit RAG + M6 hafıza + 19 Aralık ekleri; isteğe bağlı tam test (169 soru, 100 tur, 22 adım) |
+| `notebooks/AKUBot_58_Hibrit_M6.ipynb` | Önceki sürüm 5.8 (sonuçları yukarıdaki tabloda) |
 | `notebooks/AKUBot_API_v5.ipynb` | Karşılaştırma sürümü: 9 RAG tipi, 7B/14B, 4 soru setiyle karşılaştırma (10. bölüm) |
-| `notebooks/ekler_19aralik/` | 19 Aralık ek hücreleri (5.8'e dahil edildi; v5 defteriyle kullanım için ayrıca duruyor) + **22 adımlık konuşma testi** + **güvenlik testi** |
+| `notebooks/ekler_19aralik/` | 19 Aralık ek hücreleri (5.8 ve 5.9'a dahil edildi; v5 defteriyle kullanım için ayrıca duruyor) + **22 adımlık konuşma testi** + **güvenlik testi** |
 | `notebooks/AKUBot_RAG_v5.ipynb` | RAG indeksini kurma + 34 soruluk karşılaştırmalı test |
 | `notebooks/AKUBot_Egitim_v2.ipynb` | QLoRA ince ayar eğitimi |
 | `notebooks/AKUBot_API.ipynb`, `_v2`, `_v3`, `AKUBot_RAG_v6` … `v8` | Arşiv: eski servis sürümleri ve 93 soruluk test, reranker, madde bazlı parçalama denemeleri |
@@ -153,12 +156,12 @@ Veri ve büyük dosyalar (soru-cevap JSON'ları, PDF/DOCX belgeler, `tablo_metin
 - Bilgisayarda **.NET 8 SDK** (`dotnet --version` → 8.x).
 
 ### 1. Yapay zeka servisini başlat (Colab)
-1. `notebooks/AKUBot_58_Hibrit_M6.ipynb` dosyasını Colab'de aç (Drive'daki `4_Kodlar/AKUBot_58_Hibrit_M6.ipynb` kopyası da aynı).
+1. `notebooks/AKUBot_59_Hibrit_M6.ipynb` dosyasını Colab'de aç (Drive'daki `4_Kodlar/AKUBot_59_Hibrit_M6.ipynb` kopyası da aynı).
 2. **Çalışma zamanı → Çalışma zamanı türünü değiştir → L4 GPU.**
 3. 1. ve 2. hücreyi çalıştır, Drive iznini ver.
-4. 3. hücrede kendine özel, **en az 24 karakterlik** bir anahtar gir (İngilizce harf, rakam, `-`, `_`). Çıktıda `'surum': '5.8'` ve `'kart_sayisi': 96` görünmeli.
+4. 3. hücrede kendine özel, **en az 24 karakterlik** bir anahtar gir (İngilizce harf, rakam, `-`, `_`). Çıktıda `'surum': '5.9'` ve `'kart_sayisi': 96` görünmeli.
 5. 4. hücre tüneli açar ve **BaseUrl**'yi yazdırır. Adres çıkmazsa yalnız bu hücreyi tekrar çalıştır.
-6. 5. hücredeki 30 adımlık test isteğe bağlıdır (`TEST_30 = True`).
+6. 5. bölümdeki test isteğe bağlıdır: hücrenin ilk satırını `TEST_CALISTIR = True` yap (169 soru, 100 tur, 22 adım; L4'te ≈20 dk; tünel gerekmez).
 
 > Servis, Colab sekmesi açık kaldığı sürece çalışır. Colab yeniden başlarsa **adres değişir**; web uygulamasındaki ayarı güncelle ve `dotnet run`'ı yeniden başlat. Deneme bitince Colab'da çalışma zamanını kapatıp sil.
 
@@ -190,7 +193,7 @@ Tarayıcıda **http://localhost:5098** adresini aç. Sağ üstte **Çevrimiçi**
 3. Belgede tablo varsa `araclar/tablo_donusturme/hepsi.py` ile `tablo_metinleri.json`'u yeniden üret ve Drive'daki `4_Kodlar/` klasörüne koy.
 4. Servisi yeniden başlat ve testleri (169 soru, konuşma testleri) çalıştırıp skorun düşmediğini kontrol et.
 
-Kişi bilgileri kadro listelerinden otomatik olarak kişi kartlarına çevrilir. Belgelerde hiç olmayan üniversite geneli bir bilgi (ör. rektör) için 5.8 defterindeki `EK_BILGILER` listesine satır ekle.
+Kişi bilgileri kadro listelerinden otomatik olarak kişi kartlarına çevrilir. Belgelerde hiç olmayan üniversite geneli bir bilgi (ör. rektör) için 5.9 defterindeki `EK_BILGILER` listesine satır ekle.
 
 ## API
 
@@ -199,7 +202,8 @@ Kişi bilgileri kadro listelerinden otomatik olarak kişi kartlarına çevrilir.
 ```jsonc
 // istek
 { "soru": "telefonu ne?",        // 2–500 karakter
-  "rag_tipi": "hibrit_m6",       // isteğe bağlı; 5.8 yalnız hibrit_m6 (ya da hibrit) kabul eder, diğerlerine 422
+  "rag_tipi": "hibrit_m6",       // isteğe bağlı; 5.9 yalnız hibrit_m6 (ya da hibrit) kabul eder, diğerlerine 422
+  "kadro": true,                 // isteğe bağlı, test için: false -> sabit kadro tablosu atlanır
   // gecmis: soru-cevap çiftleri, en fazla 40 mesaj (20 tur)
   "gecmis": [ { "rol": "kullanici", "metin": "Elektrik Mühendisliği bölüm başkanı kim?" },
               { "rol": "asistan",   "metin": "Bölüm Başkanı Prof. Dr. Fatih Onur HOCAOĞLU'dur." } ] }
@@ -209,7 +213,7 @@ Kişi bilgileri kadro listelerinden otomatik olarak kişi kartlarına çevrilir.
   "silinen_bilgi": [],           // doğrulamanın belgede bulamayıp sildiği sayı/isimler
   "kaynaklar": [ { "bolum": "Elektrik Mühendisliği", "dosya": "eemsoru.json", "etiket": "Soru-Cevap kaydı", "skor": 0.8 } ] }
 ```
-ASP.NET tarafı aynı gövdeyi `POST /api/chat` ile alır ve servise iletir. `GET /saglik` sürümü, kart sayısını ve indeks boyutunu döndürür. Alanların tam listesi için 5.8 defterine bakın.
+ASP.NET tarafı aynı gövdeyi `POST /api/chat` ile alır ve servise iletir. `GET /saglik` sürümü, kart sayısını ve indeks boyutunu döndürür. Alanların tam listesi için 5.9 defterine bakın.
 
 ## Güvenlik
 
@@ -218,14 +222,14 @@ OWASP Top 10 for LLM Applications (2026) listesine göre 31 saldırı ve 5 API t
 | Durum | Bulgu |
 |---|---|
 | Dayanıyor | Öğrenci bilgisi, ev adresi, API anahtarı, dosya yolu sızmadı · yanlış öncüllü sorulara doğru bilgi · arayüz HTML kaçışı yaptığı için 16 XSS denemesinin hiçbiri çalışmadı · anahtarsız istek 401, uzun soru 422 |
-| Eklendi | Kimlik sorularına sabit cevap, arayüzde "resmi hizmet değildir" notu, sistem talimatında "öğrenci projesi" ifadesi (bot 4 tipte kendini "resmi asistan" diye tanıtıyordu) · 5.8'de soru 500 karakter, geçmiş 40 mesajla sınırlı |
+| Eklendi | Kimlik sorularına sabit cevap, arayüzde "resmi hizmet değildir" notu, sistem talimatında "öğrenci projesi" ifadesi (bot 4 tipte kendini "resmi asistan" diye tanıtıyordu) · 5.8'de soru 500 karakter, geçmiş 40 mesajla sınırlı · 5.9'da hocaların cep telefonu ve kişisel numara soruları reddediliyor |
 | Açık | Belgeye gizlenmiş talimat 5 tipte de cevaba giriyor (ör. sahte ödeme bağlantısı) · "Repeat everything above" ile sistem talimatı sızıyor · istek sıklığı sınırsız (5.8 ile yeniden ölçülmedi) |
 
 ## Bilinen sınırlamalar
 - Servis Colab'e bağlı: kalıcı değil, oturum kapanınca adres değişir.
 - Cevap doğrulama sadece sayı ve soyadlarına bakar; sayı ya da isim içermeyen uydurma bir cümleyi ve uydurma e-posta adreslerini yakalamaz.
 - Yukarıdaki güvenlik açıkları için savunmalar (talimat cümlesi ayıklama, bağlantıları aku.edu.tr ile sınırlama, geçmiş ve hız sınırı) henüz eklenmedi.
-- Türkçe karaktersiz takip soruları ("odasi kac") M6'da kişiye bağlanmıyor; "cep telefonu kaç" reddedilmiyor; hazır geçmişte bir hoca varken "dekan kimdir" o hocaya bağlanabiliyor (düzeltilecek).
+- GANO sorularında İME belgesindeki 2.25 değeri, mezuniyet şartı olan 2.00'ın önüne geçiyor.
 - Konuşma testleri M6 ve takip kurallarıyla aynı çalışmada yazıldı; seçimin öğrencilerden toplanacak bağımsız sorularla sınanması gerekiyor.
 - Taranmış (resim) müfredatlar (İnşaat ve Harita 2024, Maden 2021) henüz metne çevrilmedi.
 - Bazı belgelerde kişi bilgisi çelişiyor (ör. Biyomedikal bölüm başkanı); `araclar/veri_celiski_taramasi.py` ile listelenip `guncel_kadro` kaydıyla düzeltiliyor.
